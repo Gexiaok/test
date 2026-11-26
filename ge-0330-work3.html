@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>晨光阅读会 · Morning Reading Club</title>
+    <style>
+        /* 规定的page样式，仅修改background-color */
+        .page {
+            display: inline-block;
+            background-color: #FFA54C;
+            box-shadow: 0 0 30px rgba(80, 58, 35, 0.25);
+            text-align: left;
+            max-width: 720px;
+        }
+
+        /* 并集选择器 h1‑h6 */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: "Microsoft Yahei", sans-serif;
+            color: #332211;
+        }
+
+        /* ID选择器 p#intro 强调：加粗放大改颜色 */
+        p#intro {
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #992200;
+        }
+
+        /* shtur shturl 带类名链接 */
+        shtur {
+            color: red;
+        }
+        shturl {
+            color: blue;
+        }
+
+        /* 链接伪类四状态 */
+        a:link {
+            text-decoration: none;
+        }
+        a:visited {
+            color: #551A8B;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        a:active {
+            color: orange;
+        }
+
+        /* 后代选择器 div table a */
+        div table a {
+            font-style: italic;
+        }
+
+        /* 伪元素 */
+        p::first-letter {
+            font-size: 1.5em;
+        }
+        div::first-line {
+            font-weight: 600;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 90%;
+            margin:10px;
+        }
+        th,td{
+            border:1px solid #444;
+            padding:8px;
+        }
+        .notice{
+            margin:15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <!--①顶部标题区-->
+        <div>
+            <h1>晨光阅读会 · Morning Reading Club</h1>
+        </div>
+
+        <!--②活动介绍区-->
+        <div>
+            <h2 id="intro">活动介绍</h2>
+            <p>清晨的微风裹挟着淡淡的书香，是阅读最好的时刻。我们希望聚集热爱读书的伙伴，在朝阳之下一起品读文字，感受文字带来的力量。</p>
+            <p>本阅读会每周开展线下晨读活动，不需要深厚的阅读功底，只要你愿意敞开心扉，愿意倾听别人的感悟，都可以来参加。大家轮流朗读选段，自由交流读书心得。</p>
+            <p id="intro">重要提示：参加活动请自带书本，活动早上7点准时开始，请勿迟到！</p>
+        </div>
+
+        <!--③活动报名信息表格区-->
+        <div>
+            <h3>报名成员信息</h3>
+            <table>
+                <tr>
+                    <th>姓名</th>
+                    <th>爱好书籍类型</th>
+                    <th>联系备注</th>
+                </tr>
+                <tr>
+                    <td>李明</td>
+                    <td>散文</td>
+                    <td>可每周到场</td>
+                </tr>
+                <tr>
+                    <td>王佳</td>
+                    <td>小说</td>
+                    <td>周末有空</td>
+                </tr>
+                <tr>
+                    <td>Emma</td>
+                    <td>诗歌</td>
+                    <td>喜欢英文读物</td>
+                </tr>
+            </table>
+        </div>
+
+        <!--④页面链接区-->
+        <div>
+            <div>
+                <a class="red" href="https://hongchenwusdnu.github.io/bookstore/job4.html">查看往期活动照片</a>
+                <br>
+                <a class="blue" href="job3.html">在线咨询活动详情</a>
+            </div>
+        </div>
+
+        <!--⑤底部公告区-->
+        <div class="notice">
+            公告1：下一次晨读地点在学校图书馆一楼大厅。<br>
+            公告2：欢迎带自己喜欢的读物分享给其他同学。<br>
+            公告3：如果临时无法参加，请提前在群内说明。<br>
+        </div>
+    </div>
+</body>
+</html>
