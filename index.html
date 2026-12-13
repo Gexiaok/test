@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>校园二手交易平台</title>
+<style>
+/* ============ 全局样式 ============ */
+:root{
+  --primary:#2a9d8f;--primary-dark:#21867a;--accent:#f4a261;
+  --bg:#f5f8f8;--card:#fff;--text:#1f2933;--muted:#6b7b7a;
+  --border:#e4ebea;--danger:#e76f51;--shadow:0 4px 18px rgba(31,41,51,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;font-size:14px}
+button,input,select,textarea{font-family:inherit;font-size:14px;outline:none}
+button{cursor:pointer;border:none;background:none;color:inherit}
+a{color:var(--primary);text-decoration:none}
+img{display:block;max-width:100%}
+.hide{display:none!important}
+.link{color:var(--primary);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.link:hover{color:var(--primary-dark)}
+
+/* ============ 顶部导航 ============ */
+header{background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+.header-inner{max-width:1180px;margin:0 auto;padding:0 18px;height:64px;display:flex;align-items:center;gap:18px}
+.logo{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:700;color:var(--primary);white-space:nowrap}
+.logo .mark{width:34px;height:34px;border-radius:10px;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:18px}
+.search-box{flex:1;max-width:420px;display:flex;border:1px solid var(--border);border-radius:24px;overflow:hidden;background:var(--bg)}
+.search-box input{flex:1;border:none;background:transparent;padding:9px 16px;min-width:0}
+.search-box button{background:var(--primary);color:#fff;padding:0 18px;font-weight:600}
+.nav-links{display:flex;align-items:center;gap:4px;margin-left:auto}
+.nav-links button{padding:8px 12px;border-radius:8px;color:var(--muted);white-space:nowrap}
+.nav-links button.active,.nav-links button:hover{background:rgba(42,157,143,.1);color:var(--primary-dark)}
+.user-area{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--bg);display:grid;place-items:center;font-size:18px;border:1px solid var(--border)}
+.btn{padding:8px 16px;border-radius:8px;font-weight:600;transition:.15s}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-ghost{border:1px solid var(--border);color:var(--text)}
+.btn-ghost:hover{border-color:var(--primary);color:var(--primary)}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-sm{padding:5px 10px;font-size:12px;border-radius:6px}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;background:rgba(42,157,143,.12);color:var(--primary-dark)}
+
+/* ============ 主体 ============ */
+main{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
+.page-title{font-size:20px;font-weight:700;margin-bottom:4px}
+.page-sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+.banner{background:linear-gradient(120deg,#2a9d8f,#3bb0a2);color:#fff;border-radius:16px;padding:26px 30px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+.banner h1{font-size:24px;margin-bottom:6px}
+.banner p{opacity:.9;font-size:13px}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.cats button{padding:7px 15px;border-radius:20px;border:1px solid var(--border);background:var(--card);color:var(--muted)}
+.cats button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.card{background:var(--card);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--border);display:flex;flex-direction:column}
+.card .thumb{height:150px;display:grid;place-items:center;font-size:60px;position:relative;overflow:hidden}
+.card .thumb img{width:100%;height:100%;object-fit:cover}
+.card .body{padding:12px 14px;flex:1;display:flex;flex-direction:column}
+.card .title{font-weight:600;font-size:15px;margin-bottom:6px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:42px}
+.card .price{color:var(--danger);font-size:18px;font-weight:700;margin-bottom:8px}
+.card .price small{font-size:12px;color:var(--muted);font-weight:400}
+.card .meta{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:6px;margin-top:auto}
+.card .foot{display:flex;gap:8px;padding:0 14px 14px}
+.fav-btn{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;font-size:16px;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.status-tag{position:absolute;top:8px;left:8px;padding:2px 8px;border-radius:6px;font-size:11px;color:#fff;background:rgba(0,0,0,.45)}
+.empty{text-align:center;color:var(--muted);padding:60px 20px;font-size:15px}
+.empty .big{font-size:48px;margin-bottom:10px}
+
+/* ============ 弹窗 ============ */
+.overlay{position:fixed;inset:0;background:rgba(20,30,30,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--card);border-radius:14px;width:100%;max-width:520px;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal.lg{max-width:760px}
+.modal-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:700}
+.modal-head .x{font-size:22px;color:var(--muted);line-height:1}
+.modal-body{padding:22px}
+.modal-foot{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:600}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--border);border-radius:8px;padding:9px 12px;background:var(--bg)}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--primary)}
+.field textarea{resize:vertical;min-height:80px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tip{font-size:12px;color:var(--muted);margin-top:4px}
+.detail-img{width:100%;height:280px;border-radius:10px;object-fit:cover;background:var(--bg);display:grid;place-items:center;font-size:120px}
+.thumbs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.thumbs div{width:56px;height:56px;border-radius:8px;border:2px solid transparent;overflow:hidden;display:grid;place-items:center;font-size:30px;background:var(--bg);cursor:pointer}
+.thumbs div.active{border-color:var(--primary)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.detail-price{font-size:28px;color:var(--danger);font-weight:700;margin:12px 0}
+.info-list{font-size:13px;color:var(--muted);display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0}
+.info-list b{color:var(--text)}
+
+/* ============ 消息 ============ */
+.chat-layout{display:grid;grid-template-columns:260px 1fr;min-height:460px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--card)}
+.conv-list{border-right:1px solid var(--border);overflow:auto}
+.conv-list .item{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:center;cursor:pointer}
+.conv-list .item:hover,.conv-list .item.active{background:rgba(42,157,143,.08)}
+.conv-list .item .avatar{flex:none}
+.conv-list .item .txt{min-width:0;flex:1}
+.conv-list .item .nm{font-weight:600;font-size:13px}
+.conv-list .item .msg{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-panel{display:flex;flex-direction:column}
+.chat-head{padding:12px 16px;border-bottom:1px solid var(--border);font-weight:600}
+.chat-body{flex:1;overflow:auto;padding:16px;background:var(--bg);display:flex;flex-direction:column;gap:10px;max-height:380px}
+.msg{max-width:70%;padding:9px 12px;border-radius:12px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.05);align-self:flex-start;font-size:13px}
+.msg.mine{align-self:flex-end;background:var(--primary);color:#fff}
+.msg .time{display:block;font-size:10px;opacity:.6;margin-top:3px}
+.chat-input{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border)}
+.chat-input input{flex:1;border:1px solid var(--border);border-radius:20px;padding:9px 14px;background:var(--bg)}
+
+/* ============ 列表 / 表格 ============ */
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.tabs button{padding:9px 16px;color:var(--muted);border-bottom:2px solid transparent;font-weight:600}
+.tabs button.active{color:var(--primary);border-bottom-color:var(--primary)}
+.list-row{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;display:flex;gap:14px;align-items:center}
+.list-row .thumb{width:70px;height:70px;border-radius:8px;display:grid;place-items:center;font-size:36px;flex:none;overflow:hidden}
+.list-row .thumb img{width:100%;height:100%;object-fit:cover}
+.list-row .grow{flex:1;min-width:0}
+.list-row .grow h4{font-size:14px;margin-bottom:3px}
+.list-row .grow p{font-size:12px;color:var(--muted)}
+.list-row .actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden;font-size:13px}
+th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--border)}
+th{background:var(--bg);color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:none}
+
+/* ============ 拍摄工具 ============ */
+.photo-tools{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px dashed var(--primary);border-radius:8px;background:rgba(42,157,143,.05);margin-bottom:8px}
+.photo-previews{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.photo-previews .p{width:64px;height:64px;border-radius:8px;overflow:hidden;position:relative;border:1px solid var(--border);display:grid;place-items:center;font-size:30px;background:var(--bg)}
+.photo-previews .p img{width:100%;height:100%;object-fit:cover}
+.photo-previews .p .del{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:var(--danger);color:#fff;font-size:12px;display:grid;place-items:center;cursor:pointer}
+
+/* ============ 提示 & 响应式 ============ */
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:#263238;color:#fff;padding:11px 22px;border-radius:24px;opacity:0;pointer-events:none;transition:.25s;z-index:200;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:760px){
+  .header-inner{flex-wrap:wrap;height:auto;padding:10px 14px;gap:10px}
+  .search-box{order:3;flex-basis:100%;max-width:none}
+  .nav-links{overflow-x:auto;width:100%;order:4}
+  .nav-links button{flex:none}
+  .user-area{margin-left:auto}
+  .banner{padding:20px}
+  .chat-layout{grid-template-columns:1fr}
+  .conv-list{border-right:none;border-bottom:1px solid var(--border);max-height:160px}
+  .row2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo"><span class="mark">♻</span><span>校园二手</span></div>
+    <div class="search-box">
+      <input id="kw" placeholder="搜索教材、数码、自行车…" onkeydown="if(event.key==='Enter')doSearch()">
+      <button onclick="doSearch()">搜索</button>
+    </div>
+    <div class="nav-links" id="nav"></div>
+    <div class="user-area" id="userArea"></div>
+  </div>
+</header>
+
+<main id="main"></main>
+<div id="modalRoot"></div>
+<div id="toast"></div>
+
+<script>
+/* ==================== 数据层（localStorage 模拟数据库） ==================== */
+const DB={
+  get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){localStorage.setItem(k,JSON.stringify(v))}
+};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const now=()=>new Date().toLocaleString('zh-CN',{hour12:false});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* 简单密码处理，仅演示；真实项目应由后端用 bcrypt 加密 */
+const pwd=p=>{let h=0;for(const c of String(p))h=(h*31+c.charCodeAt(0))>>>0;return 'h'+h.toString(16)};
+
+const CATS=['全部','教材','数码','生活用品','运动器材','交通工具','其他'];
+const CAT_EMOJI={'教材':'📚','数码':'💻','生活用品':'🛋️','运动器材':'🏀','交通工具':'🚲','其他':'🎁'};
+const CAT_COLOR={'教材':'#e8f0fe','数码':'#eee9fe','生活用品':'#fff1dd','运动器材':'#e2f6ea','交通工具':'#fdeaea','其他':'#e5f6f6'};
+const CONDITIONS=['全新','九成新','八成新','七成新','较旧'];
+
+/* 首次打开写入演示数据 */
+function seed(){
+  if(DB.get('seeded',false))return;
+  const users=[
+    {id:'u_admin',username:'admin',password:pwd('123456'),nickname:'管理员',avatar:'🛡️',role:'admin'},
+    {id:'u1',username:'zhangsan',password:pwd('123456'),nickname:'张三',avatar:'😀',role:'user'},
+    {id:'u2',username:'lisi',password:pwd('123456'),nickname:'李四',avatar:'😎',role:'user'},
+    {id:'u3',username:'wangwu',password:pwd('123456'),nickname:'王五',avatar:'🐱',role:'user'}
+  ];
+  const P=(sellerId,title,desc,price,category,condition,location,emoji)=>({
+    id:uid(),sellerId,title,desc,price:Number(price),category,condition,location,
+    images:[emoji],status:'onsale',createdAt:now()
+  });
+  const products=[
+    P('u1','高等数学教材 第七版','大一大二用的高数课本，几乎没怎么写，笔记很少，配套习题集一起送。','35','教材','九成新','图书馆门口','📘'),
+    P('u1','iPad Air 3 64G','自用平板，屏幕无划痕，电池健康 88%，带原装保护壳和充电线，毕业出。','1200','数码','八成新','宿舍 3 号楼','📱'),
+    P('u2','捷安特山地自行车','骑了两年，车况良好，刚保养过，换挡顺滑，附送车锁和打气筒。','480','交通工具','八成新','南门车棚','🚲'),
+    P('u2','联想拯救者游戏本','RTX3060 显卡，散热好，打游戏流畅，因换电脑出售，可当面验机。','3200','数码','九成新','信息楼','💻'),
+    P('u3','宿舍小台灯 护眼','LED 护眼台灯，三档调光，光线柔和，搬家带不走，便宜出。','25','生活用品','九成新','宿舍 5 号楼','💡'),
+    P('u3','篮球 斯伯丁','室外室内都能打，表皮磨损不大，气充足，送一个打气针。','60','运动器材','八成新','东区篮球场','🏀'),
+    P('u1','英语四级真题套装','历年真题+预测卷，答案齐全，适合备考四级，可小刀。','20','教材','七成新','教学楼 A 座','📗'),
+    P('u2','迷你电煮锅','一人食小锅，功能正常，清洗干净，可煮面煮火锅，毕业清仓。','45','生活用品','八成新','宿舍 2 号楼','🍲')
+  ];
+  const messages=[
+    {id:uid(),from:'u2',to:'u1',text:'你好，高数教材还在吗？',time:'昨天 20:14'},
+    {id:uid(),from:'u1',to:'u2',text:'在的，可以图书馆门口当面给～',time:'昨天 20:16'}
+  ];
+  const orders=[
+    {id:uid(),productId:products[4].id,buyerId:'u2',sellerId:'u3',status:'done',createdAt:'12-10 15:20'},
+    {id:uid(),productId:products[5].id,buyerId:'u1',sellerId:'u3',status:'intent',createdAt:'12-12 09:40'}
+  ];
+  DB.set('users',users);DB.set('products',products);DB.set('messages',messages);
+  DB.set('orders',orders);DB.set('favorites',[{userId:'u2',productId:products[0].id}]);
+  DB.set('reports',[]);DB.set('seeded',true);
+}
+seed();
+
+let S={
+  users:DB.get('users',[]),products:DB.get('products',[]),messages:DB.get('messages',[]),
+  orders:DB.get('orders',[]),favorites:DB.get('favorites',[]),reports:DB.get('reports',[]),
+  session:DB.get('session',null)
+};
+const save=()=>{
+  DB.set('users',S.users);DB.set('products',S.products);DB.set('messages',S.messages);
+  DB.set('orders',S.orders);DB.set('favorites',S.favorites);DB.set('reports',S.reports);DB.set('session',S.session);
+};
+const me=()=>S.users.find(u=>u.id===S.session);
+const userById=id=>S.users.find(u=>u.id===id)||{nickname:'未知用户',avatar:'👤'};
+const productById=id=>S.products.find(p=>p.id===id);
+const isFav=pid=>S.favorites.some(f=>f.userId===S.session&&f.productId===pid);
+const needLogin=()=>{if(!me()){toast('请先登录');openLogin();return false}return true};
+function toast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+/* ==================== 视图状态 ==================== */
+let V={view:'home',cat:'全部',kw:'',detail:null,chatWith:null,orderTab:'buy',adminTab:'user',edit:null,draft:[],showDetailImg:null,myTab:'goods'};
+
+/* ==================== 导航与头部 ==================== */
+const NAVS=[['home','首页'],['publish','发布商品'],['my','我的'],['msg','消息'],['trade','交易记录'],['admin','后台管理']];
+function renderHeader(){
+  const u=me();
+  document.getElementById('nav').innerHTML=NAVS.map(([k,n])=>{
+    if(k==='admin'&&(!u||u.role!=='admin'))return '';
+    return `<button class="${V.view===k?'active':''}" onclick="go('${k}')">${n}</button>`;
+  }).join('');
+  document.getElementById('userArea').innerHTML=u
+    ?`<span class="avatar">${u.avatar}</span><span>${esc(u.nickname)}${u.role==='admin'?' ·管理员':''}</span><button class="btn btn-ghost btn-sm" onclick="logout()">退出</button>`
+    :`<button class="btn btn-primary btn-sm" onclick="openLogin()">登录 / 注册</button>`;
+}
+function go(view){
+  if(['publish','my','msg','trade'].includes(view)&&!needLogin())return;
+  if(view==='admin'&&(!me()||me().role!=='admin')){toast('请使用管理员账号登录');return openLogin()}
+  V.view=view;V.kw='';document.getElementById('kw').value='';render();
+}
+function doSearch(){V.kw=document.getElementById('kw').value.trim();V.view='home';V.cat='全部';render()}
+function render(){
+  renderHeader();
+  const m=document.getElementById('main');
+  ({home:renderHome,publish:renderPublish,my:renderMy,msg:renderMsg,trade:renderTrade,admin:renderAdmin})[V.view](m);
+  window.scrollTo(0,0);
+}
+
+/* ==================== 首页：商品浏览 ==================== */
+function renderHome(m){
+  const list=S.products.filter(p=>p.status==='onsale'&&(V.cat==='全部'||p.category===V.cat)&&
+    (!V.kw||(p.title+p.desc+p.category).toLowerCase().includes(V.kw.toLowerCase())));
+  m.innerHTML=`
+    <div class="banner"><div><h1>让闲置流动，让校园更环保 ♻</h1>
+      <p>校内师生专属 · 分类检索 · 线下当面交易 · 安全可追溯</p></div>
+      <button class="btn btn-accent" onclick="go('publish')">+ 发布我的闲置</button></div>
+    <div class="cats">${CATS.map(c=>`<button class="${V.cat===c?'active':''}" onclick="setCat('${c}')">${c==='全部'?'全部商品':c}</button>`).join('')}</div>
+    ${V.kw?`<p class="page-sub">搜索“${esc(V.kw)}”的结果：${list.length} 件商品</p>`:''}
+    ${list.length?`<div class="grid">${list.map(p=>cardHTML(p)).join('')}</div>`:emptyHTML('没有找到相关商品，换个关键词试试')}`;
+}
+function setCat(c){V.cat=c;render()}
+function cardHTML(p){
+  const fav=isFav(p.id),im=p.images&&p.images[0];
+  return `<div class="card">
+    <div class="thumb" style="background:${CAT_COLOR[p.category]||'#eee'}">
+      ${im&&im.startsWith('data:')?`<img src="${im}">`:`<span>${im||CAT_EMOJI[p.category]}</span>`}
+      <span class="fav-btn" onclick="toggleFav('${p.id}')" title="收藏">${fav?'❤️':'🤍'}</span>
+      <span class="status-tag">${p.condition}</span>
+    </div>
+    <div class="body"><div class="title">${esc(p.title)}</div>
+      <div class="price">¥${p.price} <small>· ${esc(p.category)}</small></div>
+      <div class="meta"><span>👤 ${esc(userById(p.sellerId).nickname)}</span><span>${esc(p.location)}</span></div>
+    </div>
+    <div class="foot"><button class="btn btn-primary btn-sm" style="flex:1" onclick="openDetail('${p.id}')">查看详情</button>
+      <button class="btn btn-ghost btn-sm" onclick="openChatWith('${p.sellerId}')">💬 联系</button></div>
+  </div>`;
+}
+function emptyHTML(txt){return `<div class="empty"><div class="big">📭</div>${txt}</div>`}
+
+/* ==================== 弹窗 ==================== */
+function modal(title,body,foot='',lg=false){
+  document.getElementById('modalRoot').innerHTML=`
+    <div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal ${lg?'lg':''}">
+      <div class="modal-head"><span>${title}</span><span class="x" onclick="closeModal()">×</span></div>
+      <div class="modal-body">${body}</div>${foot?`<div class="modal-foot">${foot}</div>`:''}
+    </div></div>`;
+}
+function closeModal(){document.getElementById('modalRoot').innerHTML=''}
+
+/* ==================== 登录 / 注册 ==================== */
+function openLogin(reg=false){
+  modal(reg?'用户注册':'用户登录',`
+    <div class="field"><label>账号</label><input id="l_user" ${reg?'':'value="admin"'} placeholder="请输入账号"></div>
+    <div class="field"><label>密码</label><input id="l_pwd" type="password" ${reg?'':'value="123456"'} placeholder="请输入密码"></div>
+    ${reg?`<div class="field"><label>昵称</label><input id="l_nick" placeholder="你的昵称"></div>`:''}
+    <p class="tip">演示账号：admin / 123456（管理员）、zhangsan / 123456（普通用户）</p>
+    <p style="margin-top:10px">${reg?'已有账号？':'没有账号？'}<a class="link" onclick="openLogin(${!reg})">${reg?'去登录':'立即注册'}</a></p>`,
+    `<button class="btn btn-primary" onclick="doAuth(${reg})">${reg?'注册':'登录'}</button>`);
+}
+function doAuth(reg){
+  const u=document.getElementById('l_user').value.trim(),p=document.getElementById('l_pwd').value.trim();
+  if(!u||!p)return toast('请填写账号和密码');
+  if(reg){
+    const nick=document.getElementById('l_nick').value.trim()||u;
+    if(S.users.some(x=>x.username===u))return toast('账号已存在');
+    S.users.push({id:uid(),username:u,password:pwd(p),nickname:nick,avatar:'🙂',role:'user'});
+    save();toast('注册成功，请登录');return openLogin(false);
+  }
+  const user=S.users.find(x=>x.username===u&&x.password===pwd(p));
+  if(!user)return toast('账号或密码错误');
+  S.session=user.id;save();closeModal();render();toast('欢迎回来，'+user.nickname);
+}
+function logout(){S.session=null;save();V.view='home';render();toast('已退出登录')}
+
+/* ==================== 个人资料 ==================== */
+let tempAvatar=null;
+function openProfile(){
+  const u=me();tempAvatar=null;
+  modal('个人资料',`
+    <div class="field"><label>头像（点击选择图片）</label>
+      <label class="link"><span class="avatar" style="width:56px;height:56px;font-size:28px" id="avaBox">${u.avatar}</span>
+      <input type="file" accept="image/*" class="hide" onchange="pickAvatar(this)"></label></div>
+    <div class="field"><label>账号（不可修改）</label><input value="${esc(u.username)}" disabled></div>
+    <div class="field"><label>昵称</label><input id="p_nick" value="${esc(u.nickname)}"></div>`,
+    `<button class="btn btn-primary" onclick="saveProfile()">保存</button>`);
+}
+function pickAvatar(input){
+  const f=input.files[0];if(!f)return;
+  const r=new FileReader();r.onload=e=>{tempAvatar=e.target.result;document.getElementById('avaBox').innerHTML=`<img src="${tempAvatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`};r.readAsDataURL(f);
+}
+function saveProfile(){
+  const u=me();u.nickname=document.getElementById('p_nick').value.trim()||u.nickname;
+  if(tempAvatar)u.avatar=tempAvatar;tempAvatar=null;save();closeModal();render();toast('资料已保存');
+}
+
+/* ==================== 商品发布 / 编辑（含拍摄超链接） ==================== */
+function renderPublish(m){
+  const editing=V.edit?productById(V.edit):null;
+  V.draft=editing?[...(editing.images||[])]:[];
+  const opt=(arr,cur)=>arr.map(x=>`<option ${x===cur?'selected':''}>${x}</option>`).join('');
+  m.innerHTML=`
+    <div class="page-title">${editing?'编辑商品':'发布商品'}</div>
+    <div class="page-sub">填写闲置物品信息，让需要的同学更快找到它</div>
+    <div class="card" style="padding:22px;max-width:760px">
+      <div class="field"><label>商品图片（可拍摄或从相册选择，最多 6 张）</label>
+        <div class="photo-tools">
+          <a href="javascript:void(0)" class="link" onclick="document.getElementById('captureInput').click()">📷 拍摄照片</a>
+          <a href="javascript:void(0)" class="link" onclick="document.getElementById('uploadInput').click()">🖼️ 从相册上传</a>
+          <input type="file" id="captureInput" accept="image/*" capture="environment" multiple class="hide" onchange="handlePhotos(this)">
+          <input type="file" id="uploadInput" accept="image/*" multiple class="hide" onchange="handlePhotos(this)">
+        </div>
+        <div class="photo-previews" id="previews"></div>
+        <p class="tip">手机点击“拍摄照片”会直接打开相机；电脑可使用相册上传。</p>
+      </div>
+      <div class="field"><label>商品标题</label><input id="f_title" value="${esc(editing?.title||'')}" placeholder="例如：高等数学教材 第七版"></div>
+      <div class="field"><label>商品描述</label><textarea id="f_desc" placeholder="描述物品的新旧程度、使用情况等">${esc(editing?.desc||'')}</textarea></div>
+      <div class="row2">
+        <div class="field"><label>分类</label><select id="f_cat">${opt(CATS.slice(1),editing?.category||'教材')}</select></div>
+        <div class="field"><label>售价（元）</label><input id="f_price" type="number" min="0" value="${editing?.price??''}" placeholder="0"></div>
+        <div class="field"><label>新旧程度</label><select id="f_cond">${opt(CONDITIONS,editing?.condition||'九成新')}</select></div>
+        <div class="field"><label>取货地点</label><input id="f_loc" value="${esc(editing?.location||'')}" placeholder="例如：图书馆门口"></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button class="btn btn-ghost" onclick="go('my')">取消</button>
+        <button class="btn btn-primary" onclick="submitProduct()">${editing?'保存修改':'发布商品'}</button>
+      </div>
+    </div>`;
+  drawPreviews();
+}
+function handlePhotos(input){
+  [...input.files].forEach(f=>{
+    if(!f.type.startsWith('image/'))return;
+    const r=new FileReader();
+    r.onload=e=>{
+      const img=new Image();img.onload=()=>{
+        const scale=Math.min(1,720/img.width),c=document.createElement('canvas');
+        c.width=img.width*scale;c.height=img.height*scale;
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        if(V.draft.length<6)V.draft.push(c.toDataURL('image/jpeg',0.75));
+        drawPreviews();
+      };img.src=e.target.result;
+    };r.readAsDataURL(f);
+  });
+  input.value='';
+}
+function drawPreviews(){
+  const box=document.getElementById('previews');if(!box)return;
+  box.innerHTML=V.draft.map((im,i)=>`<div class="p">${im.startsWith('data:')?`<img src="${im}">`:im}<span class="del" onclick="V.draft.splice(${i},1);drawPreviews()">×</span></div>`).join('')
+    ||`<span class="tip">暂无图片，可先拍摄一张 📷</span>`;
+}
+function submitProduct(){
+  const title=document.getElementById('f_title').value.trim();
+  const desc=document.getElementById('f_desc').value.trim();
+  const price=document.getElementById('f_price').value;
+  const loc=document.getElementById('f_loc').value.trim();
+  if(!title)return toast('请填写商品标题');
+  if(price===''||Number(price)<0)return toast('请填写正确售价');
+  const data={title,desc,price:Number(price),category:document.getElementById('f_cat').value,
+    condition:document.getElementById('f_cond').value,location:loc||'校内自提',images:[...V.draft]};
+  if(V.edit){Object.assign(productById(V.edit),data);toast('商品已更新')}
+  else{S.products.unshift({id:uid(),sellerId:me().id,...data,status:'onsale',createdAt:now()});toast('发布成功，等待审核展示')}
+  save();V.edit=null;go('my');
+}
+
+/* ==================== 商品详情 / 收藏 / 举报 ==================== */
+function openDetail(id){const p=productById(id);if(!p)return;V.detail=id;V.showDetailImg=0;drawDetail()}
+function drawDetail(){
+  const p=productById(V.detail),seller=userById(p.sellerId),fav=isFav(p.id);
+  const imgs=p.images&&p.images.length?p.images:[CAT_EMOJI[p.category]];
+  const cur=imgs[V.showDetailImg]||imgs[0];
+  modal('商品详情',`
+    ${cur.startsWith('data:')?`<div class="detail-img"><img src="${cur}" style="width:100%;height:100%;object-fit:cover;border-radius:10px"></div>`:`<div class="detail-img" style="background:${CAT_COLOR[p.category]}">${cur}</div>`}
+    ${imgs.length>1?`<div class="thumbs">${imgs.map((im,i)=>`<div class="${i===V.showDetailImg?'active':''}" onclick="V.showDetailImg=${i};drawDetail()">${im.startsWith('data:')?`<img src="${im}">`:im}</div>`).join('')}</div>`:''}
+    <div class="detail-price">¥ ${p.price}</div>
+    <div style="font-size:18px;font-weight:700">${esc(p.title)}</div>
+    <div class="info-list">
+      <span>分类：<b>${p.category}</b></span><span>成色：<b>${p.condition}</b></span>
+      <span>取货：<b>${esc(p.location)}</b></span><span>发布：<b>${esc(p.createdAt)}</b></span>
+    </div>
+    <p style="color:var(--muted);font-size:13px">${esc(p.desc)||'卖家没有填写描述'}</p>
+    <div style="margin-top:16px;padding:12px;background:var(--bg);border-radius:8px;display:flex;align-items:center;gap:10px">
+      <span class="avatar" style="font-size:22px">${seller.avatar}</span><div><b>${esc(seller.nickname)}</b><div class="tip">本校认证用户 · 信用良好</div></div>
+    </div>
+    <p style="margin-top:12px"><a class="link" onclick="reportProduct('${p.id}')">⚠️ 举报该商品</a></p>`,
+    `<button class="btn btn-ghost" onclick="toggleFav('${p.id}')">${fav?'❤️ 已收藏':'🤍 收藏'}</button>
+     <button class="btn btn-ghost" onclick="closeModal();openChatWith('${p.sellerId}')">💬 联系卖家</button>
+     <button class="btn btn-primary" onclick="createOrder('${p.id}')">创建意向订单</button>`,true);
+}
+function toggleFav(pid){
+  if(!needLogin())return;
+  const i=S.favorites.findIndex(f=>f.userId===S.session&&f.productId===pid);
+  if(i>=0){S.favorites.splice(i,1);toast('已取消收藏')}else{S.favorites.push({userId:S.session,productId:pid});toast('已收藏 ❤️')}
+  save();if(V.view==='home')render();if(V.view==='my')renderMy(document.getElementById('main'));
+  if(V.detail===pid&&document.getElementById('modalRoot').innerHTML)drawDetail();
+}
+function createOrder(pid){
+  if(!needLogin())return;
+  const p=productById(pid);
+  if(me().id===p.sellerId)return toast('不能购买自己发布的商品');
+  if(S.orders.some(o=>o.productId===pid&&o.buyerId===me().id&&o.status==='intent'))return toast('已有意向订单，请等待线下交易');
+  S.orders.unshift({id:uid(),productId:pid,buyerId:me().id,sellerId:p.sellerId,status:'intent',createdAt:now()});
+  save();closeModal();toast('意向订单已创建，可到“交易记录”查看');go('trade');
+}
+function reportProduct(pid){
+  if(!needLogin())return;
+  const reason=prompt('请输入举报原因（如：虚假信息、违禁品、广告）：');
+  if(!reason||!reason.trim())return;
+  S.reports.unshift({id:uid(),productId:pid,reporterId:me().id,reason:reason.trim(),time:now()});
+  save();toast('举报已提交，管理员会尽快处理');
+}
+
+/* ==================== 我的 ==================== */
+function renderMy(m){
+  const u=me(),mine=S.products.filter(p=>p.sellerId===u.id);
+  const favs=S.favorites.filter(f=>f.userId===u.id).map(f=>productById(f.productId)).filter(Boolean);
+  m.innerHTML=`
+    <div class="page-title">个人中心</div>
+    <div class="page-sub">头像：<span class="avatar">${u.avatar}</span> ${esc(u.nickname)}　<a class="link" onclick="openProfile()">编辑资料</a></div>
+    <div class="tabs">
+      <button class="${V.myTab==='goods'?'active':''}" onclick="V.myTab='goods';render()">我的发布 (${mine.length})</button>
+      <button class="${V.myTab==='fav'?'active':''}" onclick="V.myTab='fav';render()">我的收藏 (${favs.length})</button>
+    </div>
+    <div id="myContent"></div>`;
+  const box=document.getElementById('myContent');
+  if(V.myTab==='fav'){
+    box.innerHTML=favs.length?favs.map(p=>listRow(p,`<button class="btn btn-primary btn-sm" onclick="openDetail('${p.id}')">查看</button>`)).join(''):emptyHTML('还没有收藏商品');
+  }else{
+    box.innerHTML=mine.length?mine.map(p=>{
+      const acts=`<button class="btn btn-ghost btn-sm" onclick="V.edit='${p.id}';go('publish')">编辑</button>
+        <button class="btn btn-ghost btn-sm" onclick="toggleSale('${p.id}')">${p.status==='onsale'?'下架':'上架'}</button>
+        <button class="btn btn-danger btn-sm" onclick="delProduct('${p.id}')">删除</button>`;
+      return listRow(p,acts,p.status);
+    }).join(''):emptyHTML('还没有发布商品，去发布第一件闲置吧');
+  }
+}
+function listRow(p,acts,status){
+  const im=p.images&&p.images[0];
+  return `<div class="list-row">
+    <div class="thumb" style="background:${CAT_COLOR[p.category]||'#eee'}">${im&&im.startsWith('data:')?`<img src="${im}">`:im||CAT_EMOJI[p.category]}</div>
+    <div class="grow"><h4>${esc(p.title)} ${status?`<span class="badge">${status==='onsale'?'在售':status==='offsale'?'已下架':status}</span>`:''}</h4>
+      <p>¥${p.price} · ${p.category} · ${p.condition} · ${esc(p.location)}</p></div>
+    <div class="actions">${acts}</div></div>`;
+}
+function toggleSale(id){const p=productById(id);p.status=p.status==='onsale'?'offsale':'onsale';save();render();toast(p.status==='onsale'?'已重新上架':'已下架')}
+function delProduct(id){if(!confirm('确定删除这件商品吗？'))return;S.products=S.products.filter(p=>p.id!==id);save();render();toast('已删除')}
+
+/* ==================== 消息沟通 ==================== */
+function renderMsg(m){
+  const myId=me().id;
+  const ids=[...new Set(S.messages.filter(x=>x.from===myId||x.to===myId).flatMap(x=>[x.from,x.to]))].filter(i=>i!==myId);
+  if(V.chatWith&&!ids.includes(V.chatWith))V.chatWith=null;
+  if(!V.chatWith&&ids.length)V.chatWith=ids[0];
+  m.innerHTML=`<div class="page-title">消息沟通</div><div class="page-sub">站内私信 · 可查看历史聊天记录</div>
+    <div class="chat-layout">
+      <div class="conv-list">${ids.length?ids.map(id=>{const u=userById(id);
+        const last=[...S.messages].reverse().find(x=>(x.from===myId&&x.to===id)||(x.from===id&&x.to===myId));
+        return `<div class="item ${V.chatWith===id?'active':''}" onclick="V.chatWith='${id}';render()">
+          <span class="avatar">${u.avatar}</span><div class="txt"><div class="nm">${esc(u.nickname)}</div>
+          <div class="msg">${esc(last?.text||'暂无消息')}</div></div></div>`}).join(''):`<div class="tip" style="padding:16px">暂无会话，去商品详情联系卖家吧</div>`}</div>
+      <div class="chat-panel">${V.chatWith?chatPanelHTML(V.chatWith):`<div class="empty">选择一个会话开始聊天 💬</div>`}</div>
+    </div>`;
+  if(V.chatWith)scrollChat();
+}
+function chatPanelHTML(otherId){
+  const u=userById(otherId),myId=me().id;
+  const msgs=S.messages.filter(x=>(x.from===myId&&x.to===otherId)||(x.from===otherId&&x.to===myId));
+  return `<div class="chat-head">与 ${esc(u.nickname)} 的对话</div>
+    <div class="chat-body" id="chatBody">${msgs.length?msgs.map(x=>`<div class="msg ${x.from===myId?'mine':''}">${esc(x.text)}<span class="time">${esc(x.time)}</span></div>`).join(''):'<div class="tip">还没有聊天记录，发送第一条消息吧</div>'}</div>
+    <div class="chat-input"><input id="msgInput" placeholder="输入消息，按回车发送" onkeydown="if(event.key==='Enter')sendMsg('${otherId}')">
+      <button class="btn btn-primary" onclick="sendMsg('${otherId}')">发送</button></div>`;
+}
+function scrollChat(){setTimeout(()=>{const b=document.getElementById('chatBody');if(b)b.scrollTop=b.scrollHeight},30)}
+function openChatWith(sellerId){
+  if(!needLogin())return;if(sellerId===me().id)return toast('不能和自己聊天');
+  V.chatWith=sellerId;V.view='msg';render();
+}
+function sendMsg(to){
+  const inp=document.getElementById('msgInput'),text=inp.value.trim();if(!text)return;
+  S.messages.push({id:uid(),from:me().id,to,text,time:now()});save();
+  renderMsg(document.getElementById('main'));
+}
+
+/* ==================== 交易记录 ==================== */
+function renderTrade(m){
+  const myId=me().id;
+  const buy=S.orders.filter(o=>o.buyerId===myId),sell=S.orders.filter(o=>o.sellerId===myId);
+  const list=V.orderTab==='buy'?buy:sell;
+  m.innerHTML=`<div class="page-title">交易记录</div>
+    <div class="page-sub">创建意向订单，线下当面交易后标记为完成</div>
+    <div class="tabs"><button class="${V.orderTab==='buy'?'active':''}" onclick="V.orderTab='buy';render()">购买记录 (${buy.length})</button>
+      <button class="${V.orderTab==='sell'?'active':''}" onclick="V.orderTab='sell';render()">出售记录 (${sell.length})</button></div>
+    ${list.length?list.map(o=>{const p=productById(o.productId);if(!p)return'';
+      const other=userById(V.orderTab==='buy'?o.sellerId:o.buyerId);
+      return `<div class="list-row">
+        <div class="thumb" style="background:${CAT_COLOR[p.category]||'#eee'}">${p.images&&p.images[0]&&p.images[0].startsWith('data:')?`<img src="${p.images[0]}">`:p.images?.[0]||CAT_EMOJI[p.category]}</div>
+        <div class="grow"><h4>${esc(p.title)} <span class="badge" style="${o.status==='done'?'':'background:rgba(244,162,97,.2);color:#b5651d'}">${o.status==='done'?'交易完成':'意向订单'}</span></h4>
+          <p>¥${p.price} · ${V.orderTab==='buy'?'卖家':'买家'}：${esc(other.nickname)} · ${esc(o.createdAt)}</p></div>
+        <div class="actions">${o.status==='intent'?`<button class="btn btn-primary btn-sm" onclick="finishOrder('${o.id}')">标记完成</button>`:''}</div>
+      </div>`}).join(''):emptyHTML(V.orderTab==='buy'?'还没有购买记录':'还没有出售记录')}`;
+}
+function finishOrder(id){
+  const o=S.orders.find(x=>x.id===id);if(!o)return;
+  if(!confirm('确认已在线下完成交易？'))return;
+  o.status='done';save();render();toast('已标记为交易完成 ✅');
+}
+
+/* ==================== 后台管理 ==================== */
+function renderAdmin(m){
+  if(!me()||me().role!=='admin'){m.innerHTML=emptyHTML('仅管理员可访问');return}
+  const tabs=[['user','用户管理'],['goods','商品审核'],['trade','交易信息'],['report','举报处理']];
+  m.innerHTML=`<div class="page-title">后台管理</div><div class="page-sub">维护平台秩序 · 审核商品 · 处理举报</div>
+    <div class="tabs">${tabs.map(([k,n])=>`<button class="${V.adminTab===k?'active':''}" onclick="V.adminTab='${k}';render()">${n}${k==='report'&&S.reports.length?` (${S.reports.length})`:''}</button>`).join('')}</div>
+    <div id="adminContent"></div>`;
+  const box=document.getElementById('adminContent');
+  if(V.adminTab==='user'){
+    box.innerHTML=`<table><tr><th>账号</th><th>昵称</th><th>角色</th><th>操作</th></tr>${S.users.map(u=>`<tr>
+      <td>${esc(u.username)}</td><td>${u.avatar} ${esc(u.nickname)}</td><td>${u.role==='admin'?'管理员':'普通用户'}</td>
+      <td>${u.role==='admin'?'—':`<button class="btn btn-danger btn-sm" onclick="delUser('${u.id}')">删除用户</button>`}</td></tr>`).join('')}</table>`;
+  }else if(V.adminTab==='goods'){
+    box.innerHTML=`<p class="page-sub">商品审核与上下架（演示数据中商品已默认上架）</p>
+      <table><tr><th>商品</th><th>卖家</th><th>价格</th><th>状态</th><th>操作</th></tr>${S.products.map(p=>`<tr>
+        <td>${esc(p.title)}</td><td>${esc(userById(p.sellerId).nickname)}</td><td>¥${p.price}</td>
+        <td>${p.status==='onsale'?'在售':p.status==='offsale'?'已下架':'待审核'}</td>
+        <td><button class="btn btn-ghost btn-sm" onclick="toggleSaleAdmin('${p.id}')">${p.status==='onsale'?'下架':'通过/上架'}</button>
+        <button class="btn btn-danger btn-sm" onclick="delProductAdmin('${p.id}')">删除</button></td></tr>`).join('')}</table>`;
+  }else if(V.adminTab==='trade'){
+    box.innerHTML=`<table><tr><th>商品</th><th>买家</th><th>卖家</th><th>金额</th><th>状态</th></tr>${S.orders.map(o=>{const p=productById(o.productId);return `<tr>
+      <td>${esc(p?.title||'已删除')}</td><td>${esc(userById(o.buyerId).nickname)}</td><td>${esc(userById(o.sellerId).nickname)}</td>
+      <td>¥${p?.price??'-'}</td><td>${o.status==='done'?'已完成':'意向中'}</td></tr>`}).join('')}</table>`;
+  }else{
+    box.innerHTML=S.reports.length?`<table><tr><th>商品</th><th>举报人</th><th>原因</th><th>时间</th><th>操作</th></tr>${S.reports.map(r=>`<tr>
+      <td>${esc(productById(r.productId)?.title||'已删除')}</td><td>${esc(userById(r.reporterId).nickname)}</td>
+      <td>${esc(r.reason)}</td><td>${esc(r.time)}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="handleReport('${r.id}','${r.productId}')">下架商品</button>
+      <button class="btn btn-ghost btn-sm" onclick="ignoreReport('${r.id}')">忽略</button></td></tr>`).join('')}</table>`:emptyHTML('暂无举报信息');
+  }
+}
+function delUser(id){if(!confirm('确定删除该用户？'))return;S.users=S.users.filter(u=>u.id!==id);save();render();toast('已删除用户')}
+function toggleSaleAdmin(id){const p=productById(id);p.status=p.status==='onsale'?'offsale':'onsale';save();render();toast('状态已更新')}
+function delProductAdmin(id){if(!confirm('确定删除该商品？'))return;S.products=S.products.filter(p=>p.id!==id);save();render();toast('已删除商品')}
+function handleReport(rid,pid){S.reports=S.reports.filter(r=>r.id!==rid);const p=productById(pid);if(p)p.status='offsale';save();render();toast('已下架违规商品')}
+function ignoreReport(rid){S.reports=S.reports.filter(r=>r.id!==rid);save();render();toast('已忽略该举报')}
+
+/* ==================== 启动 ==================== */
+render();
+</script>
+</body>
+</html>
